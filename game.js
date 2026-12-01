@@ -18,6 +18,7 @@
   var sensEl = document.getElementById('sens');
   var sensVal = document.getElementById('sens-val');
   var gfxEl = document.getElementById('gfx');
+  var livesModeEl = document.getElementById('lives-mode');
   var sceneBox = document.getElementById('scene');
   var loadingEl = document.getElementById('loading');
   var errorEl = document.getElementById('load-error');
@@ -26,6 +27,8 @@
   var score = 0, dist = 0, coins = 0, lives = 3, speed = 0, speedBoost = 0;
   var best = 0;
   try { best = parseInt(localStorage.getItem('neon-racer-best') || '0', 10) || 0; } catch (e) { best = 0; }
+  var infiniteLives = false;
+  try { infiniteLives = localStorage.getItem('neon-racer-lives') === 'inf'; } catch (e) { infiniteLives = false; }
   var muted = false, sens = 1.0, gfxMode = 'auto';
   var keys = {};
   var THREE = null, renderer = null, scene = null, camera = null, clock = null;
@@ -57,12 +60,22 @@
   }
   sensEl.addEventListener('input', function () { setSens(parseFloat(sensEl.value)); });
   gfxEl.addEventListener('change', function () { gfxMode = gfxEl.value; applyGraphics(); });
+  function setInfiniteLives(on) {
+    infiniteLives = !!on;
+    if (livesModeEl) livesModeEl.value = infiniteLives ? 'inf' : '3';
+    try { localStorage.setItem('neon-racer-lives', infiniteLives ? 'inf' : '3'); } catch (e) {}
+    updateHud();
+  }
+  if (livesModeEl) livesModeEl.addEventListener('change', function () { setInfiniteLives(livesModeEl.value === 'inf'); });
   function updateHud() {
     scoreEl.textContent = 'Score: ' + score;
     distEl.textContent = Math.floor(dist) + 'm';
-    var hearts = '';
-    for (var i = 0; i < 3; i++) hearts += i < lives ? '\u2665' : '\u2661';
-    livesEl.textContent = 'Lives: ' + hearts;
+    if (infiniteLives) { livesEl.textContent = 'Lives: \u221e'; }
+    else {
+      var hearts = '';
+      for (var i = 0; i < 3; i++) hearts += i < lives ? '\u2665' : '\u2661';
+      livesEl.textContent = 'Lives: ' + hearts;
+    }
     speedEl.textContent = Math.round(speed * 3.6) + ' km/h';
   }
 
@@ -311,7 +324,8 @@
       if (t.mesh.position.z > 16) { scene.remove(t.mesh); traffic.splice(i, 1); continue; }
       var dx = t.mesh.position.x - player.x, dz = t.mesh.position.z - 0;
       if (invuln <= 0 && Math.abs(dx) < 1.7 && Math.abs(dz) < 3.6) {
-        lives -= 1; invuln = 2; shakeT = 0.4; speed *= 0.85; // crash dips the speed a little, it never stops you
+        if (!infiniteLives) lives -= 1; // Infinite Lives mode: crashes never cost a life, you can never game over
+        invuln = 2; shakeT = 0.4; speed *= 0.85; // crash dips the speed a little, it never stops you
         burst(player.x, 1, 0, 0xff6b6b, 24, 9);
         burst(player.x, 1, 0, 0xffd166, 14, 7);
         flashLight.position.set(player.x, 3, 0); flashLight.intensity = 50;
@@ -525,6 +539,7 @@
       else hideOverlay();
     }
     if (e.key === 'm' || e.key === 'M') muted = !muted;
+    if (e.key === 'l' || e.key === 'L') setInfiniteLives(!infiniteLives);
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
   });
   window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
@@ -534,6 +549,7 @@
   });
 
   setSens(1.0);
+  if (livesModeEl) livesModeEl.value = infiniteLives ? 'inf' : '3';
   updateHud();
   loadThree().then(function (mod) {
     if (mod) init(mod);
