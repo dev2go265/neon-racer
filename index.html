@@ -9,7 +9,7 @@
 <body>
 <main class="wrap">
   <h1 class="title">NEON RACER 3D</h1>
-  <p class="tagline">3D city drive. Endless — dodge traffic, grab coins, go as far as you can. 3 lives.</p>
+  <p class="tagline">3D city drive. Endless — dodge traffic, grab coins, go as far as you can. 3 lives, or switch on Infinite Lives and never game over.</p>
   <div class="game-box">
     <div id="scene"></div>
     <div id="loading" class="overlay"><div>Loading 3D…</div><div class="sub">Three.js r160 via CDN</div></div>
@@ -23,7 +23,7 @@
   </div>
   <div class="controls">
     <p><strong>Steer:</strong> Left / Right arrows or A / D &nbsp;•&nbsp; <strong>Speed:</strong> Up / W faster, Down / S slower</p>
-    <p><strong>Touch:</strong> drag left/right to steer &nbsp;•&nbsp; <strong>Pause:</strong> P &nbsp;•&nbsp; <strong>Mute:</strong> M &nbsp;•&nbsp; <strong>Sensitivity:</strong> [ / ] keys</p>
+    <p><strong>Touch:</strong> drag left/right to steer &nbsp;•&nbsp; <strong>Pause:</strong> P &nbsp;•&nbsp; <strong>Mute:</strong> M &nbsp;•&nbsp; <strong>Infinite Lives:</strong> L &nbsp;•&nbsp; <strong>Sensitivity:</strong> [ / ] keys</p>
     <label class="sens">Sensitivity
       <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1">
       <span id="sens-val">1.0x</span>
@@ -33,6 +33,12 @@
         <option value="auto" selected>Auto (best for this device)</option>
         <option value="ultra">Ultra</option>
         <option value="low">Low (faster)</option>
+      </select>
+    </label>
+    <label class="sens">Lives
+      <select id="lives-mode">
+        <option value="3" selected>3 Lives</option>
+        <option value="inf">Infinite Lives</option>
       </select>
     </label>
     <button id="start-btn" type="button">Play</button>
